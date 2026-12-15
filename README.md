@@ -2,7 +2,7 @@
 
 🇬🇧 English · [🇮🇹 Italiano](README.it.md)
 
-Control an **AUX split air conditioner** from Home Assistant with an ESP32 and ESPHome, and run it
+Control an **AUX split air conditioner** [or other compatible ones](docs/COMPATIBILITA.md) from Home Assistant with an ESP32 and ESPHome, and run it
 **only on your photovoltaic surplus**: the air conditioner starts when the panels export enough power,
 modulates its power limit to follow the surplus, and stops when the surplus disappears or a window is open.
 
