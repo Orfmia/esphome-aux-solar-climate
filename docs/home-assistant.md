@@ -130,16 +130,13 @@ unit is powered) – or simply rely on the forecast.
 
 `homeassistant/dashboard/clima_auto_overview.yaml` is a single *vertical stack* card with:
 
-- **Analysis and diagnosis** – a markdown card that reads the same inputs as the automations and states, in plain
-  words, *why* the air conditioner is in its current state: `Off`, night pause, open windows (and which ones),
-  critical surplus, waiting for a stable surplus, waiting for the right outdoor temperature, too cold for heating,
-  soft-start ramp, running normally, or ready to start.
-- the climate thermostat card and a window-history timeline
-- **Clima Auto management**: mode selector, windows, stored power limit, inverter power, minimum/mean surplus
-- **Air conditioner diagnostics**: compressor, outdoor and refrigerant temperatures, inverter power, fan speed,
-  defrost, Wi-Fi signal, louvers, uptime
-- history graphs: instantaneous / 5-min mean / 15-min minimum surplus against inverter power and power limit
 
+|   |   |
+|-----------------|-------|
+| *Analysis and diagnosis** – a markdown card that reads the same inputs as the automations and states, in plain words, *why* the air conditioner is in its current state: `Off`, night pause, open windows (and which ones),  critical surplus, waiting for a stable surplus, waiting for the right outdoor temperature, too cold for heating,  soft-start ramp, running normally, or ready to start. The climate thermostat card and a window-history timeline |  <img src="images/D1.png"> |
+| **Clima Auto management**: mode selector, windows, stored power limit, inverter power, minimum/mean surplus |  <img src="images/D2.png"> |
+| **Air conditioner diagnostics**: compressor, outdoor and refrigerant temperatures, inverter power, fan speed,  defrost, Wi-Fi signal, louvers, uptime |  <img src="images/D3.png"> |
+|history graphs: instantaneous / 5-min mean / 15-min minimum surplus against inverter power and power limit|<img src="images/D4.png">|
 To use it: *Edit dashboard → Add card → Manual*, paste the file, then replace the entity ids with yours
 (see [entities to adapt](#8-entities-to-adapt)). The `sensor.area_tecnica_esphome_condizionatore_ac_*` ids depend on
 the area/device naming of the reference installation.
