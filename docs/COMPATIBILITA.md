@@ -1,8 +1,9 @@
-# Condizionatori compatibili
+# Condizionatori compatibili / Compatible air conditioners
 
-Elenco ripreso dal progetto [esphome_aux_ac_component](https://github.com/GrKoR/esphome_aux_ac_component) di GrKoR. Le prove si riferiscono a quel componente (`aux_ac`), **non necessariamente a questo sketch**.
+Elenco ripreso dal progetto / List taken from the project: [esphome_aux_ac_component](https://github.com/GrKoR/esphome_aux_ac_component) di GrKoR. 
 
-## Testati e compatibili
+
+## Testati e compatibili / Tested and compatible
 
 - ANDE (modelli: AND-12/FA+, AND-AMWM-H12(JA) / AND-AM2-H18/4DR3)
 - Argo (modelli: Greenstyle 9000, Greenstyle 12000, Greenstyle 18000)
@@ -51,7 +52,7 @@ Elenco ripreso dal progetto [esphome_aux_ac_component](https://github.com/GrKoR/
 - Zephir (modelli: ZEL 12000BTU)
 - Бирюса (modelli: B-07DPR/B-07DPQ, B-09FIR/B-09FIQ)
 
-## Testati e NON compatibili
+## Testati e NON compatibili / Tested and NOT compatible
 
 
 - Kentatsu (modello: KSGMA26HFAN1)
