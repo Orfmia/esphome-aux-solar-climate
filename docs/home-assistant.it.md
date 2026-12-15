@@ -126,3 +126,24 @@ Se manca anche quello, il valore diventa **0 °C**, cioè "nessun modo valido": 
 viene avviato. Se non hai una stazione meteo, punta la prima entità a un qualsiasi sensore di temperatura esterna –
 per esempio l'entità *AC Temp Esterna* esposta dal dispositivo ESPHome (si aggiorna solo con l'unità alimentata) –
 oppure affidati alla sola previsione.
+
+## 9. Dashboard di panoramica (opzionale)
+
+`homeassistant/dashboard/clima_auto_overview.yaml` è un'unica scheda *vertical stack* con:
+
+- **Analisi e diagnosi** – una scheda markdown che legge gli stessi ingressi delle automazioni e spiega a parole
+  *perché* il clima è nello stato attuale: `Off`, pausa notturna, finestre aperte (e quali), surplus critico,
+  attesa di un surplus stabile, attesa della temperatura esterna giusta, troppo freddo per il riscaldamento, rampa
+  soft-start, funzionamento normale o pronto all'avvio.
+- la scheda termostato del clima e una timeline storica delle finestre
+- **Gestione Clima Auto**: selettore di modo, finestre, limite di potenza memorizzato, potenza inverter, surplus minimo/medio
+- **Diagnostica del climatizzatore**: compressore, temperature esterna e fluido, potenza inverter, velocità ventola,
+  sbrinamento, segnale Wi-Fi, alette, uptime
+- grafici storici: surplus istantaneo / medio 5 min / minimo 15 min a confronto con potenza inverter e limite di potenza
+
+Per usarla: *Modifica dashboard → Aggiungi scheda → Manuale*, incolla il file e sostituisci gli entity id con i tuoi
+(vedi [entità da adattare](#8-entità-da-adattare)). Gli id `sensor.area_tecnica_esphome_condizionatore_ac_*`
+dipendono dai nomi area/dispositivo dell'installazione di riferimento.
+
+> La scheda di diagnosi ripete le soglie dell'automazione 02 (400 W, 100 W, 27,5 °C, 17 °C, 7 °C, setpoint
+> 25 °C / 31 °C). Se le cambi nell'automazione, cambiale anche nella scheda.

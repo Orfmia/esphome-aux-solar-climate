@@ -125,3 +125,24 @@ If that is missing too, the value becomes **0 °C**, which means "no valid mode"
 switched off and none is started. If you have no weather station, point the first entity to any outdoor temperature
 sensor – for instance the *AC Temp Esterna* entity exposed by the ESPHome device (it is only updated while the
 unit is powered) – or simply rely on the forecast.
+
+## 9. Overview dashboard (optional)
+
+`homeassistant/dashboard/clima_auto_overview.yaml` is a single *vertical stack* card with:
+
+- **Analysis and diagnosis** – a markdown card that reads the same inputs as the automations and states, in plain
+  words, *why* the air conditioner is in its current state: `Off`, night pause, open windows (and which ones),
+  critical surplus, waiting for a stable surplus, waiting for the right outdoor temperature, too cold for heating,
+  soft-start ramp, running normally, or ready to start.
+- the climate thermostat card and a window-history timeline
+- **Clima Auto management**: mode selector, windows, stored power limit, inverter power, minimum/mean surplus
+- **Air conditioner diagnostics**: compressor, outdoor and refrigerant temperatures, inverter power, fan speed,
+  defrost, Wi-Fi signal, louvers, uptime
+- history graphs: instantaneous / 5-min mean / 15-min minimum surplus against inverter power and power limit
+
+To use it: *Edit dashboard → Add card → Manual*, paste the file, then replace the entity ids with yours
+(see [entities to adapt](#8-entities-to-adapt)). The `sensor.area_tecnica_esphome_condizionatore_ac_*` ids depend on
+the area/device naming of the reference installation.
+
+> The diagnosis card repeats the thresholds of automation 02 (400 W, 100 W, 27.5 °C, 17 °C, 7 °C, setpoints
+> 25 °C / 31 °C). If you change them in the automation, change them in the card too.
