@@ -1,0 +1,24 @@
+# Group of all the window sensors / Gruppo di tutti i sensori finestra
+#
+# "on" if AT LEAST ONE window is open (all: false).
+# Replace the member entities with your own door/window sensors.
+# Sostituisci le entità con i tuoi sensori porta/finestra.
+#
+# Can also be created from the UI: Helpers > Group > Binary sensor group.
+binary_sensor:
+  - platform: group
+    name: "finestre_casa"
+    unique_id: finestre_casa
+    device_class: window
+    all: false
+    entities:
+      - binary_sensor.window_living_west
+      - binary_sensor.window_living_southwest
+      - binary_sensor.window_living_southeast
+      - binary_sensor.window_living_east
+      - binary_sensor.window_bathroom
+      - binary_sensor.window_bedroom_east
+      - binary_sensor.window_bedroom_west
+      - binary_sensor.window_master_bedroom
+      - binary_sensor.window_stairs_east
+      - binary_sensor.window_stairs_north

@@ -1,0 +1,26 @@
+# Input helpers / Helper di input
+#
+# Can also be created from the UI (Settings > Devices & services > Helpers).
+# The entity_ids must be exactly the ones below.
+# Si possono creare anche da interfaccia: gli entity_id devono essere esattamente questi.
+
+input_select:
+  attivazione_clima_automatico:
+    name: Attivazione Clima Automatico
+    icon: mdi:air-conditioner
+    # Quote the values: unquoted On/Off are parsed as booleans by YAML!
+    # Metti i valori tra apici: On/Off senza apici diventano booleani in YAML!
+    options:
+      - "On"       # cooling and heating, depending on outdoor temperature
+      - "Estate"   # cooling only
+      - "Inverno"  # heating only
+      - "Off"      # automatic management disabled
+
+input_number:
+  limite_potenza_clima_memoria:
+    name: Limite Potenza Clima Memoria
+    min: 30
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: "%"

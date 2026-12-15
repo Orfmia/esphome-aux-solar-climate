@@ -1,0 +1,63 @@
+# Clima Auto 01 - Safety net / manual reset
+# Paracadute: riporta il limite di potenza al 100% quando l'automazione non gestisce più il clima.
+#
+# Entities to adapt / Entità da adattare:
+#   climate.esphome_condizionatore_climatizzatore_aux
+#   number.area_tecnica_esphome_condizionatore_ac_limite_potenza
+#   input_select.attivazione_clima_automatico
+#   input_number.limite_potenza_clima_memoria
+alias: 'Clima Auto: 01 - Paracadute e Reset Manuale'
+description: >-
+  Ripristina la potenza al 100% se si esce dalla modalità automatica, al
+  riavvio di HA, al tramonto, o se viene acceso manualmente da spento (con clima
+  auto disattivato).
+triggers:
+  - trigger: state
+    entity_id: input_select.attivazione_clima_automatico
+    to: 'Off'
+    id: automazione_spenta
+  - trigger: state
+    entity_id: climate.esphome_condizionatore_climatizzatore_aux
+    from: 'off'
+    id: acceso_da_fuori
+  - trigger: homeassistant
+    event: start
+    id: riavvio_ha
+  - trigger: sun
+    event: sunset
+    id: tramonto
+conditions:
+  - condition: or
+    conditions:
+      - condition: trigger
+        id:
+          - automazione_spenta
+          - riavvio_ha
+          - tramonto
+      - condition: and
+        conditions:
+          - condition: trigger
+            id:
+              - acceso_da_fuori
+          - condition: state
+            entity_id: input_select.attivazione_clima_automatico
+            state: 'Off'
+          - condition: template
+            value_template: '{{ trigger.to_state.context.parent_id == none }}'
+actions:
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 5
+      milliseconds: 0
+  - action: number.set_value
+    target:
+      entity_id: number.area_tecnica_esphome_condizionatore_ac_limite_potenza
+    data:
+      value: 100
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.limite_potenza_clima_memoria
+    data:
+      value: 100
+mode: restart

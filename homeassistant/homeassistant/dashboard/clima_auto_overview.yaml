@@ -1,0 +1,328 @@
+# Home Assistant dashboard example: "Clima Auto" overview
+# Esempio di dashboard Home Assistant: panoramica "Clima Auto"
+#
+# HOW TO USE / COME USARLA
+#   Dashboard > Edit (pencil) > Add card > Manual, then paste this whole file.
+#   Dashboard > Modifica > Aggiungi scheda > Manuale, poi incolla tutto il file.
+#
+# BEFORE USING / PRIMA DI USARLA
+#   * Replace the entity ids with yours (Developer tools > States). The
+#     "sensor.area_tecnica_esphome_condizionatore_ac_*" ids depend on the area/device name of the
+#     reference installation.
+#     Sostituisci gli entity id con i tuoi: i "sensor.area_tecnica_esphome_condizionatore_ac_*"
+#     dipendono dai nomi area/dispositivo dell'installazione di riferimento.
+#   * The markdown card "Analisi e Diagnosi" repeats the thresholds of automation 02
+#     (400 W, 100 W, 27.5 C, 17 C, 7 C, setpoint 25 C / 31 C): keep them aligned if you change them there.
+#     La scheda markdown "Analisi e Diagnosi" ripete le soglie dell'automazione 02: tienile allineate.
+#   * The card shows the reason of the current state: Off / night pause / open windows / critical
+#     surplus / waiting for stable surplus / waiting for temperature / cold limit / ramp / running / ready.
+#     La scheda spiega il motivo dello stato attuale.
+type: vertical-stack
+cards:
+  - type: markdown
+    title: 🔍 Analisi e Diagnosi
+    content: >
+      {% set modo = states('input_select.attivazione_clima_automatico') %}
+
+      {% set clima = states('climate.esphome_condizionatore_climatizzatore_aux')
+      %}
+
+      {% set finestre = states('binary_sensor.finestre_casa') %}
+
+      {% set sole = states('sun.sun') %}
+
+      {% set surplus_ist = states('sensor.ritorno_alla_rete_potenza') | float(0)
+      %}
+
+      {% set surplus_min = states('sensor.ritorno_rete_potenza_minima_15m') |
+      float(0) %}
+
+      {% set surplus_med = states('sensor.ritorno_rete_potenza_media_5m') |
+      float(0) %}
+
+      {% set sens = states('sensor.meteo_temperature_l3') %}
+
+      {% set val_sens = sens | float(none) %}
+
+      {% set usa_sensore = sens not in ['unknown', 'unavailable', 'none', '']
+      and val_sens is not none %}
+
+      {% set temp_est = val_sens if usa_sensore else
+      (state_attr('weather.forecast_home', 'temperature') | float(0)) %}
+
+      {% set elenco_aperte = expand('binary_sensor.finestre_casa') |
+      selectattr('state', 'eq', 'on') | map(attribute='name') | join(', ') %}
+
+
+      {# --- VARIABILI RAMPA E CLIMA --- #}
+
+      {% set temp_amb =
+      state_attr('climate.esphome_condizionatore_climatizzatore_aux',
+      'current_temperature') | float(0) %}
+
+      {% set temp_target =
+      state_attr('climate.esphome_condizionatore_climatizzatore_aux',
+      'temperature') | float(0) %}
+
+      {% set temp_finale = 31.0 if clima == 'heat' else 25.0 %}
+
+      {% set in_rampa = (clima == 'cool' and temp_target > temp_finale) or
+      (clima == 'heat' and temp_target < temp_finale) %}
+
+
+      - **Modalità Automazione:** `{{ modo }}`
+
+      - **Fase Solare:** `{{ 'Giorno ☀️' if sole == 'above_horizon' else 'Notte
+      🌙' }}`
+
+      - **Stato Macchina:** `{{ 'Acceso (' ~ clima ~ ')' if clima in ['cool',
+      'heat'] else 'Spento' }}`
+
+      - **Rampa Setpoint:** `{% if clima in ['cool', 'heat'] %}{% if in_rampa
+      %}📈 In corso ({{ temp_target }}°C ➔ {{ temp_finale }}°C){% else %}✅ A
+      regime ({{ temp_target }}°C){% endif %}{% else %}Inattiva{% endif %}`
+
+      - **Finestre di Casa:** `{{ 'Aperte ⚠️ (' ~ elenco_aperte ~ ')' if
+      finestre == 'on' else 'Chiuse ✅' }}`
+
+      - **Surplus Minimo (15m):** `{{ surplus_min | round(0) }} W` (Soglia
+      Avvio: >400W)
+
+      - **Surplus Medio (5m):** `{{ surplus_med | round(0) }} W` (Soglia
+      Spegnimento: <100W)
+
+      - **Temp. Esterna / Ambiente:** `{{ temp_est }} °C` ({{ 'Sensore L3' if
+      usa_sensore else 'Meteo' }}) / `{{ temp_amb }} °C`
+
+
+      ---
+
+
+      **Stato e Motivo Attuale:**
+
+
+      {% if modo == 'Off' -%}
+
+      🔴 **Disattivato:** L'automazione è in modalità `Off`. Nessun controllo
+      automatico attivo sul clima.
+
+      {%- elif sole == 'below_horizon' -%}
+
+      🌙 **Pausa Notturna:** Il sole è sotto l'orizzonte. L'automazione è
+      sospesa e non effettuerà alcuna operazione in automatico, consentendo la
+      totale gestione manuale.
+
+      {%- elif finestre == 'on' -%}
+
+      ⚠️ **Blocco Finestre Aperte:** Rilevate finestre aperte ({{ elenco_aperte
+      }}). Il climatizzatore non può avviarsi o è stato forzato allo
+      spegnimento.
+
+      {%- elif clima in ['cool', 'heat'] and surplus_med < 100 -%}
+
+      ⚠️ **Surplus Critico:** Il clima è acceso ma la media del surplus a 5
+      minuti è scesa a {{ surplus_med | round(0) }}W. Potenza limitata al 30% o
+      spegnimento imminente.
+
+      {%- elif clima not in ['cool', 'heat'] and surplus_min < 400 -%}
+
+      ⏳ **In Attesa di Surplus Stabile:** Il minimo recente a 15 minuti è di {{
+      surplus_min | round(0) }}W (sotto i 400W richiesti). Il picco istantaneo
+      non basta.
+
+      {%- elif modo == 'Estate' and temp_est < 27.5 -%}
+
+      🟡 **In Attesa di Caldo (Estate):** Il surplus solare è stabile, ma la
+      temperatura esterna è di {{ temp_est }}°C (serve >= 27,5°C per avviare).
+
+      {%- elif modo == 'On' and 17 < temp_est < 27.5 -%}
+
+      🟡 **In Attesa della Temperatura (On):** Il surplus solare è stabile, ma la
+      temperatura esterna è di {{ temp_est }}°C, tra la soglia invernale (<= 17°C) e
+      quella estiva (>= 27,5°C): nessun modo attivabile.
+
+      {%- elif modo == 'Inverno' and temp_est > 17 -%}
+
+      🟡 **In Attesa di Freddo (Inverno):** Il surplus solare è stabile, ma la
+      temperatura esterna è di {{ temp_est }}°C (serve <= 17°C per avviare).
+
+      {%- elif modo in ['Inverno', 'On'] and temp_est < 7 -%}
+
+      ❄️ **Freddo Eccessivo (Inverno):** Temperatura esterna a {{ temp_est }}°C
+      (sotto i 7°C di sicurezza). Clima bloccato per evitare scarsa efficienza o
+      sbrinamenti continui.
+
+      {%- else -%}
+        {%- if clima in ['cool', 'heat'] -%}
+          {%- if in_rampa -%}
+      🚀 **Rampa Soft-Start In Corso:** Il clima è in fase di avvio graduale
+      (`{{ clima }}`). Setpoint attuale: {{ temp_target }}°C (target finale: {{
+      temp_finale }}°C).
+          {%- else -%}
+      🟢 **Clima Operativo:** Condizioni perfette. Il sistema è in modalità `{{
+      clima }}` a regime ({{ temp_target }}°C) e modula la potenza cercando di
+      mantenere 400W di scorta.
+          {%- endif -%}
+        {%- else -%}
+      🟡 **Pronto all'Avvio:** Surplus solare ({{ surplus_min | round(0) }}W),
+      finestre e temperature conformi. L'avvio è imminente al prossimo ciclo di
+      controllo.
+        {%- endif -%}
+      {%- endif %}
+  - type: thermostat
+    entity: climate.esphome_condizionatore_climatizzatore_aux
+    name: Climatizzatore AUX
+    hours_to_show: 8
+  - type: history-graph
+    entities:
+      - entity: binary_sensor.finestre_casa
+        name: Apertura Finestre
+    title: ⏱️ Timeline Stato Finestre
+    hours_to_show: 8
+  - type: entities
+    title: 🎛️ Gestione Clima Auto
+    show_header_toggle: false
+    entities:
+      - entity: input_select.attivazione_clima_automatico
+        name: Modalità Automazione
+        icon: mdi:robot
+      - entity: binary_sensor.finestre_casa
+        name: Stato Finestre
+      - entity: input_number.limite_potenza_clima_memoria
+        name: Limite Potenza Memorizzato (%)
+      - entity: sensor.area_tecnica_esphome_condizionatore_ac_potenza_inverter
+        name: Potenza attuale Inverter
+        icon: mdi:lightning-bolt-outline
+      - entity: sensor.ritorno_rete_potenza_minima_15m
+        name: Surplus Minimo (ultimi 15m)
+      - entity: sensor.ritorno_rete_potenza_media_5m
+        name: Surplus Medio (ultimi 5m)
+        icon: mdi:chart-bell-curve
+  - type: vertical-stack
+    title: Diagnostica Climatizzatore AUX
+    cards:
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: tile
+            entity: sensor.area_tecnica_esphome_condizionatore_ac_temp_compressore
+            name: Temp. Compressore
+            icon: mdi:engine
+          - type: tile
+            entity: sensor.area_tecnica_esphome_condizionatore_ac_temp_esterna
+            name: Temp. Esterna
+            icon: mdi:thermometer-lines
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: tile
+            entity: sensor.area_tecnica_esphome_condizionatore_ac_temp_fluido_ingresso
+            name: Fluido In
+            icon: mdi:pipe
+          - type: tile
+            entity: sensor.area_tecnica_esphome_condizionatore_ac_temp_fluido_uscita
+            name: Fluido Out
+            icon: mdi:pipe
+          - type: tile
+            entity: sensor.area_tecnica_esphome_condizionatore_ac_potenza_inverter
+            name: Potenza Inverter
+            icon: mdi:flash
+          - type: tile
+            entity: sensor.area_tecnica_esphome_condizionatore_ac_velocita_ventola_reale
+            name: Velocità Ventola
+            icon: mdi:fan
+          - type: tile
+            entity: sensor.area_tecnica_esphome_condizionatore_ac_temp_interna
+            name: Temperatura Interna
+      - type: entities
+        title: Informazioni di Sistema
+        entities:
+          - entity: switch.area_tecnica_esphome_condizionatore_ac_display_led
+            name: Display LED Split
+            icon: mdi:led-on
+          - entity: binary_sensor.area_tecnica_esphome_condizionatore_ac_stato_sbrinamento
+            name: Stato Sbrinamento
+            icon: mdi:snowflake-melt
+          - entity: input_number.limite_potenza_clima_memoria
+            name: Limite Potenza (%)
+            icon: mdi:car-speed-limiter
+          - entity: sensor.area_tecnica_esphome_condizionatore_ac_segnale_wifi
+            name: Qualità Segnale Wi-Fi
+            icon: mdi:wifi
+          - entity: sensor.area_tecnica_esphome_condizionatore_ac_stato_alette
+            name: Posizione Alette
+          - entity: sensor.area_tecnica_esphome_condizionatore_ac_preset_segnalato
+            name: Preset Segnalato
+          - entity: climate.esphome_condizionatore_climatizzatore_aux
+            name: Stato Principale
+          - type: attribute
+            entity: climate.esphome_condizionatore_climatizzatore_aux
+            attribute: current_temperature
+            name: Temperatura Ambiente
+            icon: mdi:thermometer
+          - type: attribute
+            entity: climate.esphome_condizionatore_climatizzatore_aux
+            attribute: temperature
+            name: Temperatura Impostata (Target)
+            icon: mdi:target
+          - type: attribute
+            entity: climate.esphome_condizionatore_climatizzatore_aux
+            attribute: fan_mode
+            name: Velocità Ventola Attuale
+            icon: mdi:fan
+          - type: attribute
+            entity: climate.esphome_condizionatore_climatizzatore_aux
+            attribute: swing_mode
+            name: Posizione Alette
+            icon: mdi:air-filter
+          - entity: sensor.area_tecnica_esphome_condizionatore_ac_tempo_di_attivita
+            name: Uptime Modulo
+            icon: mdi:clock-start
+      - type: markdown
+        icon: mdi:clock-start
+        content: >
+          {% set uptime =
+          states('sensor.area_tecnica_esphome_condizionatore_ac_tempo_di_attivita')
+          | int(0) %} {% set days = (uptime / 86400) | int %} {% set hours =
+          ((uptime % 86400) / 3600) | int %} {% set minutes = ((uptime % 3600) /
+          60) | int %} {% set seconds = uptime % 60 %}
+
+          🕒 **AC acceso da:**  {{ (days ~ ' giorni, ') if days > 0 else '' -}}
+          {{ (hours ~ ' ore, ') if hours > 0 or days > 0 else '' -}} {{ minutes
+          ~ ' minuti e ' -}} {{ seconds ~ ' secondi' }}
+      - type: history-graph
+        title: 📈 Storico Temperature Macchina
+        entities:
+          - entity: sensor.area_tecnica_esphome_condizionatore_ac_temp_esterna
+            name: Esterna
+          - entity: sensor.area_tecnica_esphome_condizionatore_ac_temp_compressore
+            name: Compressore
+          - entity: sensor.area_tecnica_esphome_condizionatore_ac_temp_fluido_ingresso
+            name: Fluido Ingresso
+          - entity: sensor.area_tecnica_esphome_condizionatore_ac_temp_fluido_uscita
+            name: Fluido Uscita
+        hours_to_show: 8
+  - type: history-graph
+    entities:
+      - entity: sensor.ritorno_alla_rete_potenza
+        name: Surplus Immediato (W)
+      - entity: sensor.ritorno_rete_potenza_media_5m
+        name: Surplus Medio 5m (W)
+      - entity: sensor.ritorno_rete_potenza_minima_15m
+        name: Surplus Minimo 15m (W)
+      - entity: sensor.area_tecnica_esphome_condizionatore_ac_potenza_inverter
+        name: Potenza Inverter
+      - entity: input_number.limite_potenza_clima_memoria
+        name: Limite potenza Inverter (%)
+    title: 📈 Surplus Kw Fv e Limite Inverter
+    hours_to_show: 8
+  - type: history-graph
+    entities:
+      - entity: climate.esphome_condizionatore_climatizzatore_aux
+        name: Stato Macchina
+    title: 📈 Temperature Target e Corridoio
+    hours_to_show: 8
+    show_names: true
+    expand_legend: false
