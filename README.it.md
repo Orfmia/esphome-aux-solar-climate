@@ -2,7 +2,7 @@
 
 [🇬🇧 English](README.md) · 🇮🇹 Italiano
 
-Controlla un **climatizzatore AUX** (o [altri compatibili] (docs/COMPATIBILITA.md) da Home Assistant con un ESP32 ed ESPHome e fallo funzionare
+Controlla un **climatizzatore AUX** [o altri compatibili](docs/COMPATIBILITA.md) da Home Assistant con un ESP32 ed ESPHome e fallo funzionare
 **solo con il surplus del fotovoltaico**: il clima parte quando i pannelli esportano abbastanza potenza,
 modula il limite di potenza seguendo il surplus e si ferma quando il surplus finisce o se una finestra è aperta.
 
