@@ -1,0 +1,252 @@
+# ESPHome configuration for an AUX split air conditioner (ESP32 DevKit WROOM-32)
+# Configurazione ESPHome per split AUX (ESP32 DevKit WROOM-32)
+#
+# Credentials live in secrets.yaml (see secrets.yaml.example) - never commit it.
+# Le credenziali stanno in secrets.yaml (vedi secrets.yaml.example) - non pubblicarlo.
+
+esphome:
+  name: condizionatore
+  friendly_name: ESPHome_condizionatore
+  min_version: 2026.4.0
+  name_add_mac_suffix: false
+
+esp32:
+  variant: ESP32
+  framework:
+    type: esp-idf
+
+# Disable logging on the hardware UART (GPIO1/GPIO3 are used by the AC protocol)
+# Disabilita il log sulla seriale hardware per non disturbare il condizionatore
+logger:
+  baud_rate: 0
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret condizionatore_encryption_key
+
+# Allow Over-The-Air updates
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Optional static IP / IP statico (opzionale): uncomment and adapt
+  # manual_ip:
+  #   static_ip: 192.168.1.50
+  #   gateway: 192.168.1.1
+  #   subnet: 255.255.255.0
+  #   dns1: 192.168.1.1
+  #   dns2: 8.8.8.8
+
+# Downloads the AUX protocol driver automatically
+# Scarica automaticamente i driver del protocollo AUX
+external_components:
+  - source:
+      type: git
+      url: https://github.com/GrKoR/esphome_aux_ac_component
+
+# Web server for quick diagnostics from the browser
+# Web server per diagnosi veloce dal browser
+web_server:
+  port: 80
+
+# Hardware UART of the ESP32 (GPIO1 = TX, GPIO3 = RX), 4800 baud 8E1
+# Porta seriale hardware dell'ESP32
+uart:
+  id: ac_uart_bus
+  tx_pin: GPIO1
+  rx_pin: GPIO3
+  baud_rate: 4800
+  data_bits: 8
+  parity: EVEN
+  stop_bits: 1
+
+# Climate entity + all the advanced sensors
+# Entità Climatizzatore su Home Assistant e TUTTI i sensori
+climate:
+  - platform: aux_ac
+    name: "Climatizzatore AUX"
+    id: aux_id
+    uart_id: ac_uart_bus
+    period: 7s
+    show_action: true
+    display_inverted: false
+    optimistic: true
+
+    # --- ADVANCED SENSORS / SENSORI AVANZATI ---
+    indoor_temperature:
+      name: "AC Temp Interna"
+      id: ac_indoor_temp
+      internal: false
+    display_state:
+      name: "AC Stato Display"
+      id: ac_display_state
+      internal: false
+    outdoor_temperature:
+      name: "AC Temp Esterna"
+      id: ac_outdoor_temp
+      internal: false
+    outbound_temperature:
+      name: "AC Temp Fluido Uscita"
+      id: ac_outbound_temp
+      internal: false
+    inbound_temperature:
+      name: "AC Temp Fluido Ingresso"
+      id: ac_inbound_temp
+      internal: false
+    compressor_temperature:
+      name: "AC Temp Compressore"
+      id: ac_strange_temp
+      internal: false
+    defrost_state:
+      name: "AC Stato Sbrinamento"
+      id: ac_defrost_state
+      internal: false
+    inverter_power:
+      name: "AC Potenza Inverter"
+      id: ac_inverter_power
+      internal: false
+    preset_reporter:
+      name: "AC Preset Segnalato"
+      id: ac_preset_reporter
+      internal: false
+    actual_fan_speed:
+      name: "AC Velocita Ventola Reale"
+      id: ac_actual_fan_speed
+      internal: false
+      off_percent: 0
+      mute_percent: 20
+      low_percent: 40
+      mid_percent: 60
+      high_percent: 80
+      turbo_percent: 100
+    vlouver_state:
+      name: "AC Stato Alette"
+      id: ac_vlouver_state
+      internal: false
+
+    visual:
+      min_temperature: 16
+      max_temperature: 32
+      temperature_step: 0.5
+    supported_modes:
+      - HEAT_COOL
+      - COOL
+      - HEAT
+      - DRY
+      - FAN_ONLY
+    custom_fan_modes:
+      - MUTE
+      - TURBO
+    supported_presets:
+      - SLEEP
+    custom_presets:
+      - CLEAN
+      - HEALTH
+      - ANTIFUNGUS
+    supported_swing_modes:
+      - VERTICAL
+      - HORIZONTAL
+      - BOTH
+
+# System sensors (Wi-Fi and uptime) / Sensori di sistema
+sensor:
+  - platform: wifi_signal
+    name: "AC Segnale WiFi"
+    update_interval: 30s
+    unit_of_measurement: "dBm"
+    accuracy_decimals: 0
+  - platform: uptime
+    name: "AC Tempo di Attività"
+
+# Switch for the LED display of the indoor unit / Interruttore display LED dello split
+switch:
+  - platform: template
+    name: "AC Display LED"
+    lambda: |-
+      if (id(ac_display_state).state) {
+        return true;
+      } else {
+        return false;
+      }
+    turn_on_action:
+      - aux_ac.display_on: aux_id
+    turn_off_action:
+      - aux_ac.display_off: aux_id
+
+# Louver (vane) control buttons / Pulsanti per il controllo delle alette
+button:
+  - platform: template
+    name: "AC Alette Stop"
+    icon: "mdi:circle-small"
+    on_press:
+      - aux_ac.vlouver_stop: aux_id
+  - platform: template
+    name: "AC Alette Swing"
+    icon: "mdi:pan-vertical"
+    on_press:
+      - aux_ac.vlouver_swing: aux_id
+  - platform: template
+    name: "AC Alette Top"
+    icon: "mdi:pan-up"
+    on_press:
+      - aux_ac.vlouver_top: aux_id
+  - platform: template
+    name: "AC Alette Middle Above"
+    icon: "mdi:pan-top-left"
+    on_press:
+      - aux_ac.vlouver_middle_above: aux_id
+  - platform: template
+    name: "AC Alette Middle"
+    icon: "mdi:pan-left"
+    on_press:
+      - aux_ac.vlouver_middle: aux_id
+  - platform: template
+    name: "AC Alette Middle Below"
+    icon: "mdi:pan-bottom-left"
+    on_press:
+      - aux_ac.vlouver_middle_below: aux_id
+  - platform: template
+    name: "AC Alette Bottom"
+    icon: "mdi:pan-down"
+    on_press:
+      - aux_ac.vlouver_bottom: aux_id
+
+# Sliders: louver position and POWER LIMIT (used by the solar automations)
+# Slider per posizione alette e LIMITE DI POTENZA (usato dalle automazioni solari)
+number:
+  - platform: template
+    name: "AC Posizione Alette"
+    id: ac_vlouver
+    icon: "mdi:circle-small"
+    mode: "slider"
+    min_value: 0
+    max_value: 6
+    step: 1
+    update_interval: 2s
+    lambda: |-
+      return id(ac_vlouver_state).state;
+    set_action:
+      then:
+        - aux_ac.vlouver_set:
+            id: aux_id
+            position: !lambda "return x;"
+
+  - platform: template
+    name: "AC Limite Potenza"
+    id: ac_power_limit
+    icon: "mdi:battery-unknown"
+    mode: "slider"
+    min_value: 30
+    max_value: 100
+    step: 1
+    set_action:
+      then:
+        - lambda: !lambda "id(aux_id).powerLimitationOnSequence( x );"
+
+# Bluetooth proxy extension (optional) / Estensione Bluetooth Proxy (opzionale)
+esp32_ble_tracker:
+bluetooth_proxy:
+  active: true
