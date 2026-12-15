@@ -1,0 +1,30 @@
+# Clima Auto 04 - Enable/disable sync
+# Abilita o disabilita l'automazione 02 in base allo stato dell'input_select.
+#
+# The entity_id below is derived by Home Assistant from the alias of automation 02.
+# Se rinomini l'automazione 02, aggiorna qui l'entity_id.
+alias: 'Clima Auto: 04 - Sincronizzazione Abilitazione Automazione'
+description: >-
+  Abilita o disabilita l'automazione del clima principale in base allo stato
+  dell'input_select
+triggers:
+  - trigger: state
+    entity_id: input_select.attivazione_clima_automatico
+actions:
+  - choose:
+      - conditions:
+          - condition: state
+            entity_id: input_select.attivazione_clima_automatico
+            state: 'Off'
+        sequence:
+          - action: automation.turn_off
+            target:
+              entity_id: automation.clima_auto_02_gestione_unificata_con_isteresi_400w_100w
+      - conditions:
+          - condition: template
+            value_template: '{{ states(''input_select.attivazione_clima_automatico'') != ''Off'' }}'
+        sequence:
+          - action: automation.turn_on
+            target:
+              entity_id: automation.clima_auto_02_gestione_unificata_con_isteresi_400w_100w
+mode: single

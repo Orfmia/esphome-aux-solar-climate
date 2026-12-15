@@ -1,0 +1,31 @@
+# Statistics sensors built on the surplus sensor / Sensori statistici sul surplus
+#
+# They can also be created from the UI: Settings > Devices & services > Helpers > Statistics.
+# Possono essere creati anche da interfaccia: Impostazioni > Dispositivi e servizi > Helper > Statistiche.
+#
+# The resulting entity_ids are the ones used by the automations:
+#   sensor.ritorno_rete_potenza_minima_15m
+#   sensor.ritorno_rete_potenza_media_5m
+sensor:
+  # Minimum surplus over the last 15 minutes: stable value used to START the AC
+  # Surplus MINIMO negli ultimi 15 minuti: valore "prudente" per avviare il clima
+  - platform: statistics
+    name: "Ritorno Rete Potenza Minima 15m"
+    unique_id: ritorno_rete_potenza_minima_15m
+    entity_id: sensor.ritorno_alla_rete_potenza
+    state_characteristic: value_min
+    max_age:
+      minutes: 15
+    precision: 2
+
+  # Average surplus over the last 5 minutes: used to modulate and to stop the AC
+  # Surplus MEDIO negli ultimi 5 minuti: usato per modulare e spegnere
+  - platform: statistics
+    name: "Ritorno Rete Potenza Media 5m"
+    unique_id: ritorno_rete_potenza_media_5m
+    entity_id: sensor.ritorno_alla_rete_potenza
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    keep_last_sample: true
+    precision: 0

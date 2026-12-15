@@ -1,0 +1,52 @@
+# Clima Auto 03 - Open windows warning
+# Avvisa quando ci sono le condizioni per accendere il clima ma le finestre sono aperte.
+#
+# Note: the summer outdoor threshold (27.5 °C) must match "soglia_temp_est_estate" of automation 02.
+# Nota: la soglia estiva (27,5 °C) deve coincidere con "soglia_temp_est_estate" dell'automazione 02;
+#       la soglia invernale (17 °C / 7 °C) con soglia_temp_est_inverno / soglia_temp_est_inverno_min.
+alias: 'Clima Auto: 03 - Avviso Finestre Aperte'
+description: Verifica le finestre e affida le notifiche al Motore Avvisi.
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.finestre_casa
+    to: 'on'
+    for:
+      minutes: 1
+  - trigger: numeric_state
+    entity_id: sensor.ritorno_rete_potenza_minima_15m
+    above: 500
+conditions:
+  - condition: state
+    entity_id: binary_sensor.finestre_casa
+    state: 'on'
+    for:
+      minutes: 1
+  - condition: numeric_state
+    entity_id: sensor.ritorno_rete_potenza_minima_15m
+    above: 500
+  - condition: state
+    entity_id: climate.esphome_condizionatore_climatizzatore_aux
+    state: 'off'
+  - condition: template
+    value_template: '{{ states(''input_select.attivazione_clima_automatico'') != ''Off'' }}'
+  - condition: template
+    value_template: >-
+      {% set sens = states('sensor.meteo_temperature_l3') %} {% set val_sens =
+      sens | float(none) %} {% set temp_est = val_sens if (sens not in
+      ['unknown', 'unavailable', 'none', ''] and val_sens is not none) else
+      (state_attr('weather.forecast_home', 'temperature') | float(0)) %} {% set
+      modo = states('input_select.attivazione_clima_automatico') %} {{ (modo in
+      ['Estate', 'On'] and temp_est >= 27.5) or (modo in ['Inverno', 'On'] and
+      temp_est <= 17 and temp_est >= 7) }}
+actions:
+  - action: script.messaggistica_condizionata
+    data:
+      titolo: ⚠️ Clima in attesa
+      messaggio: >-
+        Attenzione. Ci sono le condizioni per accendere il climatizzatore, ma le
+        finestre sono aperte da oltre un minuto.
+      abilita_tts: true
+  # Anti-spam: with mode "single" the automation cannot run again for 30 minutes
+  - delay:
+      minutes: 30
+mode: single
