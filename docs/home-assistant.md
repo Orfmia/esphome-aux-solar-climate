@@ -137,6 +137,8 @@ unit is powered) – or simply rely on the forecast.
 | **Clima Auto management**: mode selector, windows, stored power limit, inverter power, minimum/mean surplus |  <img src="images/D2.png"> |
 | **Air conditioner diagnostics**: compressor, outdoor and refrigerant temperatures, inverter power, fan speed,  defrost, Wi-Fi signal, louvers, uptime |  <img src="images/D3.png"> |
 |history graphs: instantaneous / 5-min mean / 15-min minimum surplus against inverter power and power limit|<img src="images/D4.png">|
+
+
 To use it: *Edit dashboard → Add card → Manual*, paste the file, then replace the entity ids with yours
 (see [entities to adapt](#8-entities-to-adapt)). The `sensor.area_tecnica_esphome_condizionatore_ac_*` ids depend on
 the area/device naming of the reference installation.
