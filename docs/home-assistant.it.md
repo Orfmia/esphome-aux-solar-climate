@@ -134,9 +134,9 @@ oppure affidati alla sola previsione.
 |   |   |
 |-----------------|-------|
 | **Analisi e diagnosi** – una scheda markdown che legge gli stessi ingressi delle automazioni e spiega a parole  *perché* il clima è nello stato attuale: `Off`, pausa notturna, finestre aperte (e quali), surplus critico,  attesa di un surplus stabile, attesa della temperatura esterna giusta, troppo freddo per il riscaldamento, rampa  soft-start, funzionamento normale o pronto all'avvio. La scheda termostato del clima e una timeline storica delle finestre |  <img src="images/D1.png"> |
-| **Gestione Clima Auto**: selettore di modo, finestre, limite di potenza memorizzato, potenza inverter, surplus minimo/medio |  <img src="docs/images/D2.png"> |
-| **Diagnostica del climatizzatore**: compressore, temperature esterna e fluido, potenza inverter, velocità ventola, sbrinamento, segnale Wi-Fi, alette, uptime |  <img src="docs/images/D3.png"> |
-|grafici storici: surplus istantaneo / medio 5 min / minimo 15 min a confronto con potenza inverter e limite di potenza|<img src="docs/images/D4.png">|
+| **Gestione Clima Auto**: selettore di modo, finestre, limite di potenza memorizzato, potenza inverter, surplus minimo/medio |  <img src="images/D2.png"> |
+| **Diagnostica del climatizzatore**: compressore, temperature esterna e fluido, potenza inverter, velocità ventola, sbrinamento, segnale Wi-Fi, alette, uptime |  <img src="images/D3.png"> |
+|grafici storici: surplus istantaneo / medio 5 min / minimo 15 min a confronto con potenza inverter e limite di potenza|<img src="images/D4.png">|
 
 Per usarla: *Modifica dashboard → Aggiungi scheda → Manuale*, incolla il file e sostituisci gli entity id con i tuoi
 (vedi [entità da adattare](#8-entità-da-adattare)). Gli id `sensor.area_tecnica_esphome_condizionatore_ac_*`
