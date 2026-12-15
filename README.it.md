@@ -26,6 +26,8 @@ modula il limite di potenza seguendo il surplus e si ferma quando il surplus fin
   | 04 | Sincronizzazione abilitazione | Abilita o disabilita l'automazione 02 da un unico selettore (`On / Estate / Inverno / Off`) |
 
 - Uno **script di notifica** (smartphone + sintesi vocale su smart speaker).
+- Una **dashboard di panoramica** pronta all'uso che spiega a parole perché il clima è acceso, in attesa o spento
+  (surplus, finestre, temperatura esterna, rampa), con diagnostica e grafici storici.
 - **Guida hardware** e [schema di cablaggio](docs/images/wiring.svg) ridisegnato.
 
 ## Come funziona in un minuto
@@ -51,6 +53,7 @@ homeassistant/
   automations/           automazioni Clima Auto 01…04
   scripts/               script di notifica (esempio)
   helpers/               sensore MQTT, sensori statistici, helper di input, gruppo finestre
+  dashboard/             dashboard di panoramica "Clima Auto" (scheda manuale da incollare in una dashboard)
 docs/
   hardware.it.md         componenti, cablaggio, flash
   home-assistant.it.md   helper, entità da adattare, ordine di installazione
@@ -74,6 +77,8 @@ docs/
 6. **Adatta gli entity id** e i **valori di potenza al tuo climatizzatore** (`potenza_max_clima`, soglie):
    vedi [Taratura](docs/how-it-works.it.md#taratura-per-il-tuo-climatizzatore).
 7. Imposta `Attivazione Clima Automatico` su `On`, `Estate` o `Inverno`.
+8. *(Opzionale)* Aggiungi la [dashboard di panoramica](homeassistant/dashboard/clima_auto_overview.yaml)
+   (vedi [docs/home-assistant.it.md](docs/home-assistant.it.md#9-dashboard-di-panoramica-opzionale)).
 
 ## Requisiti
 

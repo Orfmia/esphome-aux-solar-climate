@@ -26,6 +26,8 @@ modulates its power limit to follow the surplus, and stops when the surplus disa
   | 04 | Enable/disable sync | Enables or disables automation 02 from one selector (`On / Estate / Inverno / Off`) |
 
 - A **notification script** (phones + text-to-speech on a smart speaker).
+- A ready-made **dashboard overview** that explains in plain words why the air conditioner is on, waiting or off
+  (surplus, windows, outdoor temperature, ramp), with diagnostics and history graphs.
 - **Hardware guide** and a redrawn [wiring diagram](docs/images/wiring.svg).
 
 ## How it works in one minute
@@ -51,6 +53,7 @@ homeassistant/
   automations/           01…04 Clima Auto automations
   scripts/               notification script (example)
   helpers/               MQTT sensor, statistics sensors, input helpers, window group
+  dashboard/             "Clima Auto" overview dashboard (manual card, paste into a dashboard)
 docs/
   hardware.md            parts list, wiring, flashing
   home-assistant.md      helpers, entities to adapt, installation order
@@ -74,6 +77,8 @@ docs/
 6. **Adapt the entity ids** and the **power values to your air conditioner** (`potenza_max_clima`, thresholds):
    see [Tuning](docs/how-it-works.md#tuning-for-your-air-conditioner).
 7. Set `Attivazione Clima Automatico` to `On`, `Estate` or `Inverno`.
+8. *(Optional)* Add the [overview dashboard](homeassistant/dashboard/clima_auto_overview.yaml)
+   (see [docs/home-assistant.md](docs/home-assistant.md#9-overview-dashboard-optional)).
 
 ## Requirements
 
