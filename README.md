@@ -3,8 +3,10 @@
 🇬🇧 English · [🇮🇹 Italiano](README.it.md)
 
 Control an **AUX split air conditioner** [or other compatible ones](docs/COMPATIBILITA.md) from Home Assistant with an ESP32 and ESPHome, and run it
-**only on your photovoltaic surplus**: the air conditioner starts when the panels export enough power,
+**on your photovoltaic surplus**: the air conditioner starts when the panels export enough power,
 modulates its power limit to follow the surplus, and stops when the surplus disappears or a window is open.
+
+The project does not interfere with the normal operation of the air conditioner; instead, it intervenes to make use of surplus electrical energy when the air conditioner is switched off.
 
 > ⚠️ **Disclaimer.** This is a hobby project shared as-is, with no warranty. You connect a DIY board
 > to the service port of your air conditioner: you do it at your own risk and it may void the warranty.
