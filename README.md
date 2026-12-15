@@ -46,7 +46,7 @@ Home Assistant ─► ESPHome (ESP32) ─► UART 4800 8E1 ─► AUX air condit
 Details: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Repository layout
-
+<img src="docs/images/logica_AUX-UK.jpeg" alt="Descrizione">
 ```
 esphome/                 ESPHome YAML + secrets.yaml.example
 homeassistant/
