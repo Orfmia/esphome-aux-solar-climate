@@ -32,6 +32,8 @@ modula il limite di potenza seguendo il surplus e si ferma quando il surplus fin
 
 ## Come funziona in un minuto
 <img src="docs/images/logica_AUX.jpeg" alt="Descrizione">
+
+
 ```
 Pannelli FV ─► PZEM + ESP32 ─► MQTT ─► sensor.ritorno_alla_rete_potenza (W, + export / − prelievo)
                                         ├─► minimo su 15 min ─► decide l'ACCENSIONE (≥ 400 W)
